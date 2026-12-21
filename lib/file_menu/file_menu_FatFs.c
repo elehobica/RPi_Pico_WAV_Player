@@ -372,6 +372,16 @@ FRESULT file_menu_init(uint8_t* fs_type)
         true   // use internal pullup
     };
 
+#if PICO_RP2350
+    // SCK (SDIO CLK) goes through 22 ohm: SPI needs 8 mA and fast slew rate on rp2350 (some cards fail with the
+    // defaults), while SDIO needs the defaults (4 mA, slow). pico_fatfs sets each before the initialization of
+    // SPI / SDIO, also when AUTO falls back to SPI
+    static const pico_fatfs_pad_t spi_sck_pad = {GPIO_DRIVE_STRENGTH_8MA, GPIO_SLEW_RATE_FAST, true};
+    static const pico_fatfs_pad_t sdio_clk_pad = {GPIO_DRIVE_STRENGTH_4MA, GPIO_SLEW_RATE_SLOW, true};
+    pico_fatfs_set_spi_pad(PICO_FATFS_SPI_SCK, &spi_sck_pad);
+    pico_fatfs_set_sdio_pad(PICO_FATFS_SDIO_CLK, &sdio_clk_pad);
+#endif
+
     pico_fatfs_set_spi_config(&spi_config);
     pico_fatfs_set_sdio_config(&sdio_config);
     pico_fatfs_set_interface(PICO_FATFS_IF_AUTO);
@@ -381,6 +391,8 @@ FRESULT file_menu_init(uint8_t* fs_type)
             *fs_type = fs.fs_type;
             break;
         }
+        // active interface: 0: none (initialization failed), 1: SPI, 2: SPI PIO, 3: SDIO
+        printf("f_mount failed: FRESULT = %d, active interface = %d\r\n", (int) fr, (int) pico_fatfs_get_active_interface());
         pico_fatfs_reboot_spi();
     }
     return fr;

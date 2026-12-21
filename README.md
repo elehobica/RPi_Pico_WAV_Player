@@ -83,6 +83,7 @@ The card is accessed by SDIO (4-bit SD bus), and by SPI if SDIO is not available
 | 36 | 3V3(OUT) | 3.3V | 3.3V | VDD (4) |
 
 * Place the 22 ohm resistor on CLK near the pin of Pico / Pico 2. Without it, High Speed of SDIO may fail.
+* On Pico 2, SCK is driven with 8 mA and fast slew rate for SPI, as some cards fail to read through 22 ohm with the defaults, and with the defaults (4 mA, slow) for SDIO.
 * CS is GP7, not GP5 as in the previous SPI-only wiring. The board wired for SPI only (CS on GP5, DAT1 and DAT2 not connected) does not work with this firmware.
 * Once the card is accessed by SPI, it stays in SPI mode until its power is turned off.
 * The schematic image below and the schematics in [Schematic](#schematic) still show the previous SPI-only wiring.
