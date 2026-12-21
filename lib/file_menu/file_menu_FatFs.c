@@ -361,7 +361,8 @@ FRESULT file_menu_init(uint8_t* fs_type)
         true  // use internal pullup
     };
 
-    pico_fatfs_set_config(&config);
+    pico_fatfs_set_interface(PICO_FATFS_IF_SPI);
+    pico_fatfs_set_spi_config(&config);
     for (int i = 0; i < 5; i++) {
         fr = f_mount(&fs, "", 1); // fr: 0: mount successful, 1: mount failed
         if (fr == FR_OK) {
