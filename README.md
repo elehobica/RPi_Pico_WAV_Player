@@ -69,14 +69,23 @@ For battery operation, use 3V3(OUT) pin as described in schematic.
 ![st7735s_schematic](doc/schematic/RPi_Pico_WAV_Player_ST7735S_Schematic.png)
 
 ### SD Card interface
-| Pico Pin # | GPIO | Function | Connection |
-----|----|----|----
-|  4 | GP2 | SPI0_SCK | CLK (5) |
-|  5 | GP3 | SPI0_TX | CMD (3) |
-|  6 | GP4 | SPI0_RX | DAT0 (7) |
-|  7 | GP5 | SPI0_CSn | CD/DAT3 (2) |
-|  8 | GND | GND | VSS (6) |
-| 36 | 3V3(OUT) | 3.3V | VDD (4) |
+The card is accessed by SDIO (4-bit SD bus), and by SPI if SDIO is not available (AUTO mode of [pico_fatfs](https://github.com/elehobica/pico_fatfs)).
+
+| Pico Pin # | GPIO | SDIO | SPI | Connection |
+----|----|----|----|----
+|  4 | GP2 | CLK | SPI0_SCK | CLK (5) via 22 ohm |
+|  5 | GP3 | CMD | SPI0_TX | CMD (3) |
+|  6 | GP4 | DAT0 | SPI0_RX | DAT0 (7) |
+|  7 | GP5 | DAT1 | - | DAT1 (8) |
+|  8 | GND | GND | GND | VSS (6) |
+|  9 | GP6 | DAT2 | - | DAT2 (1) |
+| 10 | GP7 | DAT3 | GPIO (Out) CS | CD/DAT3 (2) |
+| 36 | 3V3(OUT) | 3.3V | 3.3V | VDD (4) |
+
+* Place the 22 ohm resistor on CLK near the pin of Pico / Pico 2. Without it, High Speed of SDIO may fail.
+* CS is GP7, not GP5 as in the previous SPI-only wiring. The board wired for SPI only (CS on GP5, DAT1 and DAT2 not connected) does not work with this firmware.
+* Once the card is accessed by SPI, it stays in SPI mode until its power is turned off.
+* The schematic image below and the schematics in [Schematic](#schematic) still show the previous SPI-only wiring.
 
 #### Caution
 * Wire length between Pico and SD card is very sensitive. Short wiring as possible is desired, otherwise access errors  will occur.

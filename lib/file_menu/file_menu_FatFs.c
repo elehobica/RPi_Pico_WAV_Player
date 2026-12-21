@@ -350,19 +350,31 @@ static void idx_sort_delete(void)
 FRESULT file_menu_init(uint8_t* fs_type)
 {
     FRESULT fr;
-    pico_fatfs_spi_config_t config = {
+    // AUTO: SDIO (4-bit SD bus), then SPI if SDIO fails
+    // SPI shares CLK (SCK), CMD (MOSI), DAT0 (MISO) and DAT3 (CS) with SDIO
+    pico_fatfs_spi_config_t spi_config = {
         spi0,
         CLK_SLOW_DEFAULT,
         40 * MHZ,
         PIN_SPI0_MISO_DEFAULT,
-        PIN_SPI0_CS_DEFAULT,
+        PIN_SPI0_CS_AUTO_DEFAULT,
         PIN_SPI0_SCK_DEFAULT,
         PIN_SPI0_MOSI_DEFAULT,
         true  // use internal pullup
     };
+    pico_fatfs_sdio_config_t sdio_config = {
+        pio1,  // pio0 is used by I2S, and SDIO needs 30 of 32 instructions of a PIO
+        SDIO_CLK_FAST_DEFAULT,
+        PIN_SDIO_CLK_DEFAULT,
+        PIN_SDIO_CMD_DEFAULT,
+        PIN_SDIO_DAT0_DEFAULT,
+        true,  // use High Speed if the card supports it
+        true   // use internal pullup
+    };
 
-    pico_fatfs_set_interface(PICO_FATFS_IF_SPI);
-    pico_fatfs_set_spi_config(&config);
+    pico_fatfs_set_spi_config(&spi_config);
+    pico_fatfs_set_sdio_config(&sdio_config);
+    pico_fatfs_set_interface(PICO_FATFS_IF_AUTO);
     for (int i = 0; i < 5; i++) {
         fr = f_mount(&fs, "", 1); // fr: 0: mount successful, 1: mount failed
         if (fr == FR_OK) {

@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Added
+* Access the SD card by SDIO (4-bit SD bus), falling back to SPI. This needs new wiring: CS moves from GP5 to GP7, DAT1 and DAT2 on GP5 and GP6, 22 ohm on CLK
 ### Changed
 * Update pico_fatfs to fatfs-R0.16p2-1.0.0 (FatFs R0.16 with patch 2), used in SPI mode
 * Update pico_audio_i2s_32b: I2S claims unused DMA channels and no longer clears the whole PIO instruction memory when stopped

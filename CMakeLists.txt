@@ -44,6 +44,7 @@ target_link_libraries(${bin_name}
         pico_audio_32b
         pico_audio_i2s_32b
         pico_fatfs
+        pico_fatfs_sdio
         pico_flash_param
         pico_runtime_init
         pico_st7735_80x160

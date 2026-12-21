@@ -276,6 +276,13 @@ void UIOpeningMode::entry(UIMode* prevMode)
     }
     const char* fs_type_str[5] = {"NOT_MOUNTED", "FAT12", "FAT16", "FAT32", "EXFAT"};
     printf("SD Card File System = %s\r\n", fs_type_str[vars->fs_type]);
+    const pico_fatfs_active_if_t active_if = pico_fatfs_get_active_interface();
+    if (active_if == PICO_FATFS_ACTIVE_SDIO) {
+        printf("SD Card Interface = SDIO (%d KHz)\r\n", static_cast<int>(pico_fatfs_get_sdio_clk_freq() / KHZ));
+    } else if (active_if == PICO_FATFS_ACTIVE_SPI || active_if == PICO_FATFS_ACTIVE_SPI_PIO) {
+        const char* spi_str = (active_if == PICO_FATFS_ACTIVE_SPI) ? "SPI" : "SPI PIO";
+        printf("SD Card Interface = %s (%d KHz)\r\n", spi_str, static_cast<int>(pico_fatfs_get_clk_fast_freq() / KHZ));
+    }
 
     // Open root directory
     file_menu_open_dir("/");
